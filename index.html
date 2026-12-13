@@ -2,7 +2,13 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="バイト代家計簿" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>バイト代残高＆支出プランナー</title>
   <style>
     :root {
@@ -16,17 +22,17 @@
       --danger: #dc2626;
       --warn: #d97706;
       --border: #e2e8f0;
-      --radius: 12px;
+      --radius: 14px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 14px 60px;
+      padding: 16px 12px calc(72px + env(safe-area-inset-bottom));
     }
 
     .container {
@@ -40,38 +46,41 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     h1 {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       margin: 0;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     button {
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 9px 13px;
+      border-radius: 10px;
       cursor: pointer;
+      min-height: 40px;
       transition: 0.15s ease;
     }
 
     button:hover { background: #f8fafc; }
+    button:active { transform: scale(0.99); }
     button.primary {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
       font-weight: 600;
+      min-height: 44px;
     }
     button.primary:hover { background: var(--primary-hover); }
     button.danger-outline {
@@ -80,33 +89,34 @@
       background: #fff;
     }
     button.danger-outline:hover { background: #fef2f2; }
-    button.small { padding: 4px 8px; font-size: 0.78rem; }
+    button.small { padding: 6px 10px; font-size: 0.8rem; min-height: 34px; }
 
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .stat-label {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
     .stat-value {
-      font-size: 1.45rem;
+      font-size: 1.25rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      word-break: break-all;
     }
 
     .stat-value.income { color: var(--primary); }
@@ -115,9 +125,6 @@
     .stat-value.remain-warn { color: var(--warn); }
     .stat-value.remain-over { color: var(--danger); }
 
-    .progress-wrap {
-      margin-top: 10px;
-    }
     .progress-bar-bg {
       height: 10px;
       background: #e2e8f0;
@@ -135,19 +142,21 @@
       justify-content: space-between;
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .forms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+      margin: 12px 0 14px;
     }
 
     h2 {
       font-size: 1rem;
-      margin: 0 0 12px;
+      margin: 0 0 10px;
     }
 
     .form-row {
@@ -157,7 +166,6 @@
       margin-bottom: 8px;
     }
 
-    .form-row.full { grid-template-columns: 1fr; }
     .form-row.triple { grid-template-columns: 1.2fr 1fr 1fr; }
 
     label {
@@ -169,12 +177,13 @@
 
     input, select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      font-size: 16px; /* iOSでフォーカス時に自動ズームしないサイズ */
       font-family: inherit;
       background: #fff;
+      min-height: 42px;
     }
 
     input:focus, select:focus {
@@ -186,17 +195,19 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text);
-      margin: 6px 0 10px;
+      margin: 4px 0 8px;
     }
     .check-inline input[type="checkbox"] {
-      width: auto;
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
       margin: 0;
     }
 
     .list-card {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .list-header {
@@ -205,7 +216,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .filters {
@@ -231,7 +242,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 10px 4px;
+      padding: 11px 4px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -240,13 +251,13 @@
     .item-main {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .badge {
       font-size: 0.72rem;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #eff6ff;
       color: var(--primary);
@@ -266,7 +277,7 @@
 
     .item-title {
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       word-break: break-all;
     }
 
@@ -278,7 +289,7 @@
     .item-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -292,13 +303,16 @@
       color: var(--muted);
       font-size: 0.86rem;
       text-align: center;
-      padding: 18px 0;
+      padding: 16px 0;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 600px) {
+      .summary-grid { grid-template-columns: 1fr; gap: 8px; }
+      .stat-value { font-size: 1.35rem; }
       .form-row, .form-row.triple { grid-template-columns: 1fr; }
       .item-row { flex-direction: column; align-items: flex-start; }
-      .item-right { width: 100%; justify-content: space-between; }
+      .item-right { width: 100%; justify-content: flex-end; }
+      .item-right .amount { margin-right: auto; }
     }
   </style>
 </head>
@@ -329,15 +343,13 @@
       </div>
     </section>
 
-    <section class="card" style="margin-bottom: 16px;">
-      <div class="progress-wrap" style="margin-top: 0;">
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="progressFill"></div>
-        </div>
-        <div class="progress-text">
-          <span id="progressLabel">支出割合: 0%</span>
-          <span id="statusBreakdown">確定: ¥0 / 予定: ¥0</span>
-        </div>
+    <section class="card">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text">
+        <span id="progressLabel">支出割合: 0%</span>
+        <span id="statusBreakdown">確定: ¥0 / 予定: ¥0</span>
       </div>
     </section>
 
@@ -347,11 +359,11 @@
         <div class="form-row">
           <div>
             <label for="incomeTitle">バイト先・名目</label>
-            <input type="text" id="incomeTitle" placeholder="例：採点バイト / 塾講師" required />
+            <input type="text" id="incomeTitle" placeholder="例：バイト / 講師" required />
           </div>
           <div>
             <label for="incomeAmount">振込額（円）</label>
-            <input type="number" id="incomeAmount" min="1" step="1" placeholder="例：65000" required />
+            <input type="number" id="incomeAmount" inputmode="numeric" min="1" step="1" placeholder="例：65000" required />
           </div>
         </div>
         <div class="form-row">
@@ -370,7 +382,7 @@
         <div class="form-row triple">
           <div>
             <label for="expenseTitle">使う項目</label>
-            <input type="text" id="expenseTitle" placeholder="例：定期代・昼食・書籍" required />
+            <input type="text" id="expenseTitle" placeholder="例：定期代・食費" required />
           </div>
           <div>
             <label for="expenseCategory">カテゴリ</label>
@@ -385,7 +397,7 @@
           </div>
           <div>
             <label for="expenseAmount">金額（円）</label>
-            <input type="number" id="expenseAmount" min="1" step="1" placeholder="例：12000" required />
+            <input type="number" id="expenseAmount" inputmode="numeric" min="1" step="1" placeholder="例：12000" required />
           </div>
         </div>
         <div class="form-row">
@@ -664,6 +676,14 @@
       state = { incomes: [], expenses: [] };
       render();
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("SW registration failed:", err);
+        });
+      });
+    }
 
     render();
   </script>
