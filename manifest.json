@@ -1,0 +1,22 @@
+{
+  "name": "バイト代残高＆支出プランナー",
+  "short_name": "バイト代家計簿",
+  "description": "振込予定のバイト代と使う項目・金額を管理して残高を見える化するアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#2563eb",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
