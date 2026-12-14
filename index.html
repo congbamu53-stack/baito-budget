@@ -93,6 +93,39 @@
       gap: 8px;
     }
 
+    /* 初回オンボーディング・デモ案内 */
+    .welcome-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .welcome-card.show { display: block; }
+    .welcome-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin: 0 0 4px;
+    }
+    .welcome-desc {
+      font-size: 0.8rem;
+      color: #334155;
+      margin: 0 0 10px;
+    }
+    .welcome-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .welcome-actions button {
+      flex: 1;
+      min-width: 140px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
     /* クイック入力グリッド */
     .quick-grid {
       display: grid;
@@ -536,6 +569,12 @@
     .amount { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
     .empty-msg { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 14px 0; }
 
+    .feedback-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
     /* 下部ナビゲーション */
     .bottom-nav {
       position: fixed;
@@ -588,6 +627,15 @@
 
     <!-- タブ1：ホーム（クイック入力・警告・残高図・カレンダー） -->
     <main id="tab-home" class="tab-panel active">
+      <div class="welcome-card" id="welcomeCard">
+        <p class="welcome-title">まずはバイト代を登録しよう</p>
+        <p class="welcome-desc">自分のバイト代・返済予定・貯金枠を入れると「自由に使える枠」が自動計算されます。動きをすぐ試したい場合はサンプルデータも入れられます。</p>
+        <div class="welcome-actions">
+          <button type="button" class="primary-small" onclick="switchTab('add')">＋自分のデータを入力</button>
+          <button type="button" id="loadSampleBtn">サンプルデータを入れる</button>
+        </div>
+      </div>
+
       <div id="alertBox" class="alert-box"></div>
 
       <!-- ワンタップ クイック入力 -->
@@ -678,6 +726,25 @@
 
     <!-- タブ2：入力（支出・返済・貯金・バイト代・クイックボタン設定） -->
     <section id="tab-add" class="tab-panel">
+      <form class="card" id="incomeForm">
+        <div class="card-title"><span>振り込まれるバイト代を追加</span></div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="incomeTitle">バイト先・名目</label>
+            <input type="text" id="incomeTitle" placeholder="例：バイト代" required />
+          </div>
+          <div class="form-group">
+            <label for="incomeAmount">振込額（円）</label>
+            <input type="number" id="incomeAmount" inputmode="numeric" min="1" step="1" placeholder="例：65000" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="incomeDate">振込予定日（カレンダーに反映）</label>
+          <input type="date" id="incomeDate" />
+        </div>
+        <button type="submit" class="primary">バイト代を登録する</button>
+      </form>
+
       <form class="card" id="expenseForm">
         <div class="card-title"><span>使う項目・使ったお金を追加</span></div>
         <div class="form-group">
@@ -731,25 +798,6 @@
         <button type="submit" class="primary" style="background:var(--repay); border-color:var(--repay);">返済予定を登録する</button>
       </form>
 
-      <form class="card" id="incomeForm">
-        <div class="card-title"><span>振り込まれるバイト代を追加</span></div>
-        <div class="row-2">
-          <div class="form-group">
-            <label for="incomeTitle">バイト先・名目</label>
-            <input type="text" id="incomeTitle" placeholder="例：バイト代" required />
-          </div>
-          <div class="form-group">
-            <label for="incomeAmount">振込額（円）</label>
-            <input type="number" id="incomeAmount" inputmode="numeric" min="1" step="1" placeholder="例：65000" required />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="incomeDate">振込予定日（カレンダーに反映）</label>
-          <input type="date" id="incomeDate" />
-        </div>
-        <button type="submit" class="primary">バイト代を登録する</button>
-      </form>
-
       <form class="card" id="savingsForm">
         <div class="card-title"><span>「これだけは貯金する」貯金枠を設定</span></div>
         <div class="row-2">
@@ -791,7 +839,7 @@
       </form>
     </section>
 
-    <!-- タブ3：明細・返済管理・バックアップ -->
+    <!-- タブ3：明細・返済管理・バックアップ・報告 -->
     <section id="tab-list" class="tab-panel">
       <div class="card">
         <div class="card-title"><span>返済予定一覧（返済したら「済」へ）</span></div>
@@ -814,13 +862,22 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>データ管理</span></div>
-        <div class="backup-row">
+        <div class="card-title"><span>データ・サンプル管理</span></div>
+        <div class="backup-row" style="margin-bottom:8px;">
+          <button type="button" id="loadSampleBtnList">サンプル読込</button>
           <button type="button" id="exportBtn">JSON保存</button>
           <button type="button" id="importBtn">JSON読込</button>
           <input type="file" id="importFile" accept="application/json" style="display:none" />
-          <button type="button" class="danger-outline" id="resetBtn">全消去</button>
         </div>
+        <div class="backup-row">
+          <button type="button" class="danger-outline" id="resetBtn">全データ消去（空に戻す）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>感想・バグ報告</span></div>
+        <p class="feedback-note">使いにくい点や表示崩れ、ほしい機能があればフォームから送れます。</p>
+        <button type="button" class="primary" id="feedbackBtn" style="background:#0f172a; border-color:#0f172a;">感想・バグ報告を送る</button>
       </div>
     </section>
   </div>
@@ -850,6 +907,9 @@
   </nav>
 
   <script>
+    // ここにGoogleフォーム等のURLを入れるとボタンから開けます
+    const FEEDBACK_URL = "";
+
     const STORAGE_KEY = "baito_budget_planner_v2";
     const CIRC = 2 * Math.PI * 46;
 
@@ -876,6 +936,37 @@
       return `${y}-${m}-${day}`;
     }
 
+    function createEmptyState() {
+      return {
+        incomes: [],
+        expenses: [],
+        repays: [],
+        savingsGoal: 0,
+        presets: [...DEFAULT_PRESETS]
+      };
+    }
+
+    function createSampleState() {
+      const base = new Date();
+      const todayKey = formatDateKey(base);
+      const plus2 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 2);
+      const plus5 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 5);
+      return {
+        incomes: [
+          { id: "inc-sample-1", title: "バイト代（サンプル）", amount: 65000, date: todayKey }
+        ],
+        expenses: [
+          { id: "exp-sample-1", title: "昼食・飲み物", category: "食費", amount: 1200, date: todayKey, paid: true },
+          { id: "exp-sample-2", title: "交通費・定期", category: "交通費", amount: 5000, date: formatDateKey(plus5), paid: false }
+        ],
+        repays: [
+          { id: "rep-sample-1", title: "クレカ引落（サンプル）", amount: 15000, dueDate: formatDateKey(plus2), paid: false }
+        ],
+        savingsGoal: 10000,
+        presets: [...DEFAULT_PRESETS]
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -886,29 +977,32 @@
             expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
             repays: Array.isArray(parsed.repays) ? parsed.repays : [],
             savingsGoal: Number(parsed.savingsGoal || 0),
-            presets: Array.isArray(parsed.presets) ? parsed.presets : DEFAULT_PRESETS
+            presets: Array.isArray(parsed.presets) ? parsed.presets : [...DEFAULT_PRESETS]
           };
         }
       } catch (e) {
         console.error(e);
       }
-      const todayKey = formatDateKey(new Date());
-      return {
-        incomes: [
-          { id: "inc-1", title: "バイト代（振込予定）", amount: 65000, date: todayKey }
-        ],
-        expenses: [
-          { id: "exp-1", title: "昼食・飲み物", category: "食費", amount: 1200, date: todayKey, paid: true },
-          { id: "exp-2", title: "交通費・定期", category: "交通費", amount: 5000, date: todayKey, paid: false }
-        ],
-        repays: [],
-        savingsGoal: 10000,
-        presets: DEFAULT_PRESETS
-      };
+      return createEmptyState();
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applySampleData() {
+      const hasAnyData =
+        state.incomes.length > 0 ||
+        state.expenses.length > 0 ||
+        state.repays.length > 0 ||
+        Number(state.savingsGoal || 0) > 0;
+
+      if (hasAnyData && !confirm("現在のデータをサンプルデータで上書きしますか？")) {
+        return;
+      }
+      state = createSampleState();
+      document.getElementById("savingsGoalInput").value = state.savingsGoal || "";
+      render();
     }
 
     function formatYen(num) {
@@ -941,7 +1035,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // カレンダーで選択中の日付を入力フォームへ反映して入力タブへ移動
     document.getElementById("addOnSelectedDateBtn").addEventListener("click", () => {
       const targetDate = selectedDateStr || formatDateKey(nowObj);
       const todayKey = formatDateKey(nowObj);
@@ -949,14 +1042,20 @@
       document.getElementById("expenseDate").value = targetDate;
       document.getElementById("repayDueDate").value = targetDate;
       document.getElementById("incomeDate").value = targetDate;
-
-      // 未来日ならデフォルトを「使う予定（チェック外し）」にする
       document.getElementById("expensePaid").checked = targetDate <= todayKey;
 
       switchTab("add");
       setTimeout(() => {
         document.getElementById("expenseTitle").focus();
       }, 150);
+    });
+
+    document.getElementById("feedbackBtn").addEventListener("click", () => {
+      if (!FEEDBACK_URL || !FEEDBACK_URL.trim()) {
+        alert("報告用フォームのURLがまだ設定されていません。index.html の FEEDBACK_URL にGoogleフォーム等のURLを設定してください。");
+        return;
+      }
+      window.open(FEEDBACK_URL.trim(), "_blank", "noopener,noreferrer");
     });
 
     function daysUntil(dateStr) {
@@ -1073,6 +1172,14 @@
     };
 
     function render() {
+      const isCompletelyEmpty =
+        state.incomes.length === 0 &&
+        state.expenses.length === 0 &&
+        state.repays.length === 0 &&
+        Number(state.savingsGoal || 0) === 0;
+
+      document.getElementById("welcomeCard").classList.toggle("show", isCompletelyEmpty);
+
       const totalIncome = state.incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
       const paidTotal = state.expenses.filter(e => e.paid).reduce((s, e) => s + Number(e.amount || 0), 0);
       const planTotal = state.expenses.filter(e => !e.paid).reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -1364,6 +1471,9 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
+    document.getElementById("loadSampleBtn").addEventListener("click", applySampleData);
+    document.getElementById("loadSampleBtnList").addEventListener("click", applySampleData);
+
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       calMonth--;
       if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -1490,7 +1600,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "baito-budget-v4.json";
+      a.download = "baito-budget-v6.json";
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1510,7 +1620,7 @@
               expenses: data.expenses,
               repays: Array.isArray(data.repays) ? data.repays : [],
               savingsGoal: Number(data.savingsGoal || 0),
-              presets: Array.isArray(data.presets) ? data.presets : DEFAULT_PRESETS
+              presets: Array.isArray(data.presets) ? data.presets : [...DEFAULT_PRESETS]
             };
             document.getElementById("savingsGoalInput").value = state.savingsGoal || "";
             render();
@@ -1526,8 +1636,8 @@
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm("すべてのデータを消去しますか？")) return;
-      state = { incomes: [], expenses: [], repays: [], savingsGoal: 0, presets: DEFAULT_PRESETS };
+      if (!confirm("すべてのデータを消去して空の状態に戻しますか？")) return;
+      state = createEmptyState();
       document.getElementById("savingsGoalInput").value = "";
       render();
     });
