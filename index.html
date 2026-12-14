@@ -167,22 +167,32 @@
       display: none;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
+      gap: 8px;
+      font-size: 0.84rem;
       z-index: 60;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
     }
 
     .toast.show { display: flex; }
 
+    .toast-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .toast button {
       background: #334155;
       color: #fff;
       border: none;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      padding: 5px 9px;
+      font-size: 0.76rem;
       min-height: 30px;
       font-weight: 700;
+    }
+
+    .toast button.undo-all {
+      background: #dc2626;
     }
 
     /* 警告バナー */
@@ -809,7 +819,10 @@
   <!-- 誤タップ取り消し用トースト -->
   <div class="toast" id="quickToast">
     <span id="toastText">登録しました</span>
-    <button type="button" id="toastUndoBtn">取り消す</button>
+    <div class="toast-actions">
+      <button type="button" id="toastUndoOneBtn">1個消す</button>
+      <button type="button" class="undo-all" id="toastUndoAllBtn" style="display:none;">重複分も消す</button>
+    </div>
   </div>
 
   <nav class="bottom-nav">
@@ -843,7 +856,7 @@
     let calMonth = nowObj.getMonth();
     let selectedDateStr = formatDateKey(nowObj);
     let currentFilter = "all";
-    let lastQuickExpenseId = null;
+    let recentQuickIds = [];
     let toastTimer = null;
     let state = loadState();
 
@@ -928,24 +941,47 @@
       return Math.round((target - base) / (1000 * 60 * 60 * 24));
     }
 
-    function showToast(msg, expId) {
-      lastQuickExpenseId = expId;
+    function updateToastUI() {
       const toast = document.getElementById("quickToast");
-      document.getElementById("toastText").textContent = msg;
+      const undoAllBtn = document.getElementById("toastUndoAllBtn");
+      if (recentQuickIds.length === 0) {
+        toast.classList.remove("show");
+        undoAllBtn.style.display = "none";
+        return;
+      }
+      const lastItem = state.expenses.find(e => e.id === recentQuickIds[recentQuickIds.length - 1]);
+      const titleLabel = lastItem ? `${lastItem.title} ${formatYen(lastItem.amount)}` : "項目";
+      if (recentQuickIds.length >= 2) {
+        document.getElementById("toastText").textContent = `${titleLabel}（連続${recentQuickIds.length}件登録中）`;
+        undoAllBtn.style.display = "inline-block";
+      } else {
+        document.getElementById("toastText").textContent = `${titleLabel} を登録しました`;
+        undoAllBtn.style.display = "none";
+      }
       toast.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
+        recentQuickIds = [];
         toast.classList.remove("show");
-        lastQuickExpenseId = null;
-      }, 3500);
+      }, 5000);
     }
 
-    document.getElementById("toastUndoBtn").addEventListener("click", () => {
-      if (!lastQuickExpenseId) return;
-      state.expenses = state.expenses.filter(e => e.id !== lastQuickExpenseId);
-      lastQuickExpenseId = null;
-      document.getElementById("quickToast").classList.remove("show");
+    document.getElementById("toastUndoOneBtn").addEventListener("click", () => {
+      const targetId = recentQuickIds.pop();
+      if (targetId) {
+        state.expenses = state.expenses.filter(e => e.id !== targetId);
+        render();
+      }
+      updateToastUI();
+    });
+
+    document.getElementById("toastUndoAllBtn").addEventListener("click", () => {
+      if (recentQuickIds.length === 0) return;
+      const removeSet = new Set(recentQuickIds);
+      state.expenses = state.expenses.filter(e => !removeSet.has(e.id));
+      recentQuickIds = [];
       render();
+      updateToastUI();
     });
 
     window.triggerQuickPreset = function(presetId) {
@@ -961,9 +997,10 @@
         date: todayKey,
         paid: true
       });
+      recentQuickIds.push(newId);
       selectedDateStr = todayKey;
       render();
-      showToast(`「${preset.title} ${formatYen(preset.amount)}」を登録しました`, newId);
+      updateToastUI();
     };
 
     function renderQuickButtons() {
@@ -1162,7 +1199,10 @@
               <span class="badge inc">振込予定</span>
               <span class="item-title">${escapeHtml(i.title)}</span>
             </div>
-            <span class="amount" style="color:var(--primary);">+${formatYen(i.amount)}</span>
+            <div class="item-right">
+              <span class="amount" style="color:var(--primary);">+${formatYen(i.amount)}</span>
+              <button type="button" class="small danger-outline" onclick="deleteIncome('${i.id}')">削除</button>
+            </div>
           </li>
         `);
       });
@@ -1174,7 +1214,10 @@
               <span class="badge repay">${r.paid ? "返済済" : "返済期限"}</span>
               <span class="item-title">${escapeHtml(r.title)}</span>
             </div>
-            <span class="amount" style="color:var(--repay);">${formatYen(r.amount)}</span>
+            <div class="item-right">
+              <span class="amount" style="color:var(--repay);">${formatYen(r.amount)}</span>
+              <button type="button" class="small danger-outline" onclick="deleteRepay('${r.id}')">削除</button>
+            </div>
           </li>
         `);
       });
@@ -1189,7 +1232,10 @@
                 <div class="item-meta">${escapeHtml(e.category)}</div>
               </div>
             </div>
-            <span class="amount">${formatYen(e.amount)}</span>
+            <div class="item-right">
+              <span class="amount">${formatYen(e.amount)}</span>
+              <button type="button" class="small danger-outline" onclick="deleteExpense('${e.id}')">削除</button>
+            </div>
           </li>
         `);
       });
@@ -1380,7 +1426,9 @@
     };
     window.deleteExpense = function(id) {
       state.expenses = state.expenses.filter(e => e.id !== id);
+      recentQuickIds = recentQuickIds.filter(qid => qid !== id);
       render();
+      updateToastUI();
     };
     window.toggleRepayPaid = function(id) {
       const item = state.repays.find(r => r.id === id);
