@@ -415,6 +415,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
       font-size: 0.86rem;
       font-weight: 700;
@@ -491,7 +492,14 @@
       min-height: 46px;
     }
 
-    button.small { padding: 5px 9px; font-size: 0.78rem; min-height: 32px; }
+    button.small { padding: 5px 10px; font-size: 0.78rem; min-height: 32px; }
+    button.primary-small {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
     button.danger-outline { color: var(--danger); border-color: #fecaca; }
 
     /* リスト */
@@ -661,6 +669,7 @@
         <div class="cal-detail" id="calDetail">
           <div class="cal-detail-header">
             <span id="selectedDateLabel">日付をタップすると予定・支出が見られます</span>
+            <button type="button" class="small primary-small" id="addOnSelectedDateBtn">＋この日に追加</button>
           </div>
           <ul class="item-list" id="selectedDateList"></ul>
         </div>
@@ -703,6 +712,57 @@
         <button type="submit" class="primary">支出を登録する</button>
       </form>
 
+      <form class="card" id="repayForm">
+        <div class="card-title"><span>「この日までにこれだけ返す」返済予定を追加</span></div>
+        <div class="form-group">
+          <label for="repayTitle">返済先・名目</label>
+          <input type="text" id="repayTitle" placeholder="例：クレカ請求・立替分・分割払い" required />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="repayAmount">返済額（円）</label>
+            <input type="number" id="repayAmount" inputmode="numeric" min="1" step="1" placeholder="例：20000" required />
+          </div>
+          <div class="form-group">
+            <label for="repayDueDate">返済期限</label>
+            <input type="date" id="repayDueDate" required />
+          </div>
+        </div>
+        <button type="submit" class="primary" style="background:var(--repay); border-color:var(--repay);">返済予定を登録する</button>
+      </form>
+
+      <form class="card" id="incomeForm">
+        <div class="card-title"><span>振り込まれるバイト代を追加</span></div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="incomeTitle">バイト先・名目</label>
+            <input type="text" id="incomeTitle" placeholder="例：バイト代" required />
+          </div>
+          <div class="form-group">
+            <label for="incomeAmount">振込額（円）</label>
+            <input type="number" id="incomeAmount" inputmode="numeric" min="1" step="1" placeholder="例：65000" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="incomeDate">振込予定日（カレンダーに反映）</label>
+          <input type="date" id="incomeDate" />
+        </div>
+        <button type="submit" class="primary">バイト代を登録する</button>
+      </form>
+
+      <form class="card" id="savingsForm">
+        <div class="card-title"><span>「これだけは貯金する」貯金枠を設定</span></div>
+        <div class="row-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="savingsGoalInput">必ず残す貯金額（円）</label>
+            <input type="number" id="savingsGoalInput" inputmode="numeric" min="0" step="1" placeholder="例：15000" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="primary" style="background:#0284c7; border-color:#0284c7;">貯金枠を保存</button>
+          </div>
+        </div>
+      </form>
+
       <form class="card" id="quickPresetForm">
         <div class="card-title"><span>⚡ クイック入力ボタンをカスタマイズ</span></div>
         <div class="form-group">
@@ -728,57 +788,6 @@
         </div>
         <button type="submit" class="primary" style="background:#334155; border-color:#334155;">クイックボタンを追加</button>
         <ul class="item-list" id="presetManageList" style="margin-top:10px;"></ul>
-      </form>
-
-      <form class="card" id="repayForm">
-        <div class="card-title"><span>「この日までにこれだけ返す」返済予定を追加</span></div>
-        <div class="form-group">
-          <label for="repayTitle">返済先・名目</label>
-          <input type="text" id="repayTitle" placeholder="例：クレカ請求・立替分・分割払い" required />
-        </div>
-        <div class="row-2">
-          <div class="form-group">
-            <label for="repayAmount">返済額（円）</label>
-            <input type="number" id="repayAmount" inputmode="numeric" min="1" step="1" placeholder="例：20000" required />
-          </div>
-          <div class="form-group">
-            <label for="repayDueDate">返済期限</label>
-            <input type="date" id="repayDueDate" required />
-          </div>
-        </div>
-        <button type="submit" class="primary" style="background:var(--repay); border-color:var(--repay);">返済予定を登録する</button>
-      </form>
-
-      <form class="card" id="savingsForm">
-        <div class="card-title"><span>「これだけは貯金する」貯金枠を設定</span></div>
-        <div class="row-2">
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="savingsGoalInput">必ず残す貯金額（円）</label>
-            <input type="number" id="savingsGoalInput" inputmode="numeric" min="0" step="1" placeholder="例：15000" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="submit" class="primary" style="background:#0284c7; border-color:#0284c7;">貯金枠を保存</button>
-          </div>
-        </div>
-      </form>
-
-      <form class="card" id="incomeForm">
-        <div class="card-title"><span>振り込まれるバイト代を追加</span></div>
-        <div class="row-2">
-          <div class="form-group">
-            <label for="incomeTitle">バイト先・名目</label>
-            <input type="text" id="incomeTitle" placeholder="例：バイト代" required />
-          </div>
-          <div class="form-group">
-            <label for="incomeAmount">振込額（円）</label>
-            <input type="number" id="incomeAmount" inputmode="numeric" min="1" step="1" placeholder="例：65000" required />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="incomeDate">振込予定日（カレンダーに反映）</label>
-          <input type="date" id="incomeDate" />
-        </div>
-        <button type="submit" class="primary">バイト代を登録する</button>
       </form>
     </section>
 
@@ -931,6 +940,24 @@
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
+    // カレンダーで選択中の日付を入力フォームへ反映して入力タブへ移動
+    document.getElementById("addOnSelectedDateBtn").addEventListener("click", () => {
+      const targetDate = selectedDateStr || formatDateKey(nowObj);
+      const todayKey = formatDateKey(nowObj);
+
+      document.getElementById("expenseDate").value = targetDate;
+      document.getElementById("repayDueDate").value = targetDate;
+      document.getElementById("incomeDate").value = targetDate;
+
+      // 未来日ならデフォルトを「使う予定（チェック外し）」にする
+      document.getElementById("expensePaid").checked = targetDate <= todayKey;
+
+      switchTab("add");
+      setTimeout(() => {
+        document.getElementById("expenseTitle").focus();
+      }, 150);
+    });
 
     function daysUntil(dateStr) {
       if (!dateStr) return null;
@@ -1182,14 +1209,20 @@
     function renderSelectedDateDetail() {
       const labelEl = document.getElementById("selectedDateLabel");
       const listEl = document.getElementById("selectedDateList");
+      const addBtn = document.getElementById("addOnSelectedDateBtn");
 
       if (!selectedDateStr) {
         labelEl.textContent = "日付をタップすると予定・支出が見られます";
+        addBtn.style.display = "none";
         listEl.innerHTML = "";
         return;
       }
 
-      labelEl.textContent = `${selectedDateStr} の記録・予定`;
+      const [, mStr, dStr] = selectedDateStr.split("-");
+      labelEl.textContent = `${Number(mStr)}月${Number(dStr)}日の記録・予定`;
+      addBtn.style.display = "inline-block";
+      addBtn.textContent = `＋${Number(mStr)}/${Number(dStr)}に追加`;
+
       const rows = [];
 
       state.incomes.filter(i => i.date === selectedDateStr).forEach(i => {
@@ -1457,7 +1490,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "baito-budget-v3.json";
+      a.download = "baito-budget-v4.json";
       a.click();
       URL.revokeObjectURL(url);
     });
