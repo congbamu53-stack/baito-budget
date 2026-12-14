@@ -1,4 +1,4 @@
-const CACHE_NAME = "baito-budget-pwa-v7";
+const CACHE_NAME = "baito-budget-pwa-v8";
 const ASSETS = [
   "./",
   "./index.html",
