@@ -93,6 +93,98 @@
       gap: 8px;
     }
 
+    /* クイック入力グリッド */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .quick-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      min-height: 44px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.97);
+      background: var(--paid-soft);
+      border-color: var(--paid);
+    }
+
+    .quick-btn-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .quick-btn-title {
+      font-size: 0.86rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .quick-btn-cat {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .quick-btn-amt {
+      font-size: 0.9rem;
+      color: #c2410c;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* トースト通知（取り消し用） */
+    .toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      max-width: 612px;
+      margin: 0 auto;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      z-index: 60;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast.show { display: flex; }
+
+    .toast button {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      min-height: 30px;
+      font-weight: 700;
+    }
+
     /* 警告バナー */
     .alert-box {
       border-radius: 12px;
@@ -476,9 +568,18 @@
       <span class="date-chip" id="todayLabel"></span>
     </header>
 
-    <!-- タブ1：ホーム（警告・残高図・カレンダー） -->
+    <!-- タブ1：ホーム（クイック入力・警告・残高図・カレンダー） -->
     <main id="tab-home" class="tab-panel active">
       <div id="alertBox" class="alert-box"></div>
+
+      <!-- ワンタップ クイック入力 -->
+      <section class="card">
+        <div class="card-title">
+          <span>⚡ ワンタップ支出登録（今日・済）</span>
+          <button type="button" class="small" onclick="switchTab('add')">＋ボタン編集</button>
+        </div>
+        <div class="quick-grid" id="quickButtonsGrid"></div>
+      </section>
 
       <section class="card">
         <div class="safe-banner" id="safeBanner">
@@ -556,7 +657,7 @@
       </section>
     </main>
 
-    <!-- タブ2：入力（支出・返済・貯金・バイト代） -->
+    <!-- タブ2：入力（支出・返済・貯金・バイト代・クイックボタン設定） -->
     <section id="tab-add" class="tab-panel">
       <form class="card" id="expenseForm">
         <div class="card-title"><span>使う項目・使ったお金を追加</span></div>
@@ -590,6 +691,33 @@
           すでに使った（支払済み）として記録する
         </label>
         <button type="submit" class="primary">支出を登録する</button>
+      </form>
+
+      <form class="card" id="quickPresetForm">
+        <div class="card-title"><span>⚡ クイック入力ボタンをカスタマイズ</span></div>
+        <div class="form-group">
+          <label for="presetTitle">ボタン名</label>
+          <input type="text" id="presetTitle" placeholder="例：学食・電車賃・自販機" required />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="presetAmount">固定金額（円）</label>
+            <input type="number" id="presetAmount" inputmode="numeric" min="1" step="1" placeholder="例：500" required />
+          </div>
+          <div class="form-group">
+            <label for="presetCategory">カテゴリ</label>
+            <select id="presetCategory">
+              <option value="食費">食費</option>
+              <option value="交通費">交通費</option>
+              <option value="固定費">固定費</option>
+              <option value="学業・書籍">学業・書籍</option>
+              <option value="交際・娯楽">交際・娯楽</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="primary" style="background:#334155; border-color:#334155;">クイックボタンを追加</button>
+        <ul class="item-list" id="presetManageList" style="margin-top:10px;"></ul>
       </form>
 
       <form class="card" id="repayForm">
@@ -678,6 +806,12 @@
     </section>
   </div>
 
+  <!-- 誤タップ取り消し用トースト -->
+  <div class="toast" id="quickToast">
+    <span id="toastText">登録しました</span>
+    <button type="button" id="toastUndoBtn">取り消す</button>
+  </div>
+
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="home">
       <span class="nav-icon">📅</span>
@@ -697,11 +831,20 @@
     const STORAGE_KEY = "baito_budget_planner_v2";
     const CIRC = 2 * Math.PI * 46;
 
+    const DEFAULT_PRESETS = [
+      { id: "pre-1", title: "昼食・ランチ", amount: 800, category: "食費" },
+      { id: "pre-2", title: "交通費", amount: 400, category: "交通費" },
+      { id: "pre-3", title: "コンビニ・飲み物", amount: 500, category: "食費" },
+      { id: "pre-4", title: "カフェ・軽食", amount: 600, category: "食費" }
+    ];
+
     const nowObj = new Date();
     let calYear = nowObj.getFullYear();
-    let calMonth = nowObj.getMonth(); // 0-11
+    let calMonth = nowObj.getMonth();
     let selectedDateStr = formatDateKey(nowObj);
     let currentFilter = "all";
+    let lastQuickExpenseId = null;
+    let toastTimer = null;
     let state = loadState();
 
     function formatDateKey(d) {
@@ -720,7 +863,8 @@
             incomes: Array.isArray(parsed.incomes) ? parsed.incomes : [],
             expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
             repays: Array.isArray(parsed.repays) ? parsed.repays : [],
-            savingsGoal: Number(parsed.savingsGoal || 0)
+            savingsGoal: Number(parsed.savingsGoal || 0),
+            presets: Array.isArray(parsed.presets) ? parsed.presets : DEFAULT_PRESETS
           };
         }
       } catch (e) {
@@ -736,7 +880,8 @@
           { id: "exp-2", title: "交通費・定期", category: "交通費", amount: 5000, date: todayKey, paid: false }
         ],
         repays: [],
-        savingsGoal: 10000
+        savingsGoal: 10000,
+        presets: DEFAULT_PRESETS
       };
     }
 
@@ -765,14 +910,14 @@
       document.getElementById("savingsGoalInput").value = state.savingsGoal || "";
     }
 
-    function switchTab(tabName) {
+    window.switchTab = function(tabName) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.getElementById(`tab-${tabName}`).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === tabName);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    };
 
     function daysUntil(dateStr) {
       if (!dateStr) return null;
@@ -783,6 +928,86 @@
       return Math.round((target - base) / (1000 * 60 * 60 * 24));
     }
 
+    function showToast(msg, expId) {
+      lastQuickExpenseId = expId;
+      const toast = document.getElementById("quickToast");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+        lastQuickExpenseId = null;
+      }, 3500);
+    }
+
+    document.getElementById("toastUndoBtn").addEventListener("click", () => {
+      if (!lastQuickExpenseId) return;
+      state.expenses = state.expenses.filter(e => e.id !== lastQuickExpenseId);
+      lastQuickExpenseId = null;
+      document.getElementById("quickToast").classList.remove("show");
+      render();
+    });
+
+    window.triggerQuickPreset = function(presetId) {
+      const preset = state.presets.find(p => p.id === presetId);
+      if (!preset) return;
+      const todayKey = formatDateKey(new Date());
+      const newId = "exp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      state.expenses.push({
+        id: newId,
+        title: preset.title,
+        category: preset.category,
+        amount: Number(preset.amount),
+        date: todayKey,
+        paid: true
+      });
+      selectedDateStr = todayKey;
+      render();
+      showToast(`「${preset.title} ${formatYen(preset.amount)}」を登録しました`, newId);
+    };
+
+    function renderQuickButtons() {
+      const grid = document.getElementById("quickButtonsGrid");
+      const manageList = document.getElementById("presetManageList");
+
+      if (!state.presets || state.presets.length === 0) {
+        grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1; padding:6px 0;">「＋ボタン編集」からよく使う支出を登録できます</div>`;
+        manageList.innerHTML = `<li class="empty-msg">クイックボタンはまだありません</li>`;
+        return;
+      }
+
+      grid.innerHTML = state.presets.map(p => `
+        <button type="button" class="quick-btn" onclick="triggerQuickPreset('${p.id}')">
+          <span class="quick-btn-left">
+            <span class="quick-btn-title">${escapeHtml(p.title)}</span>
+            <span class="quick-btn-cat">${escapeHtml(p.category)}</span>
+          </span>
+          <span class="quick-btn-amt">-${formatYen(p.amount)}</span>
+        </button>
+      `).join("");
+
+      manageList.innerHTML = state.presets.map(p => `
+        <li class="item-row">
+          <div class="item-left">
+            <span class="badge paid">クイック</span>
+            <div>
+              <div class="item-title">${escapeHtml(p.title)}</div>
+              <div class="item-meta">${escapeHtml(p.category)}</div>
+            </div>
+          </div>
+          <div class="item-right">
+            <span class="amount">${formatYen(p.amount)}</span>
+            <button type="button" class="small danger-outline" onclick="deletePreset('${p.id}')">削除</button>
+          </div>
+        </li>
+      `).join("");
+    }
+
+    window.deletePreset = function(id) {
+      state.presets = state.presets.filter(p => p.id !== id);
+      render();
+    };
+
     function render() {
       const totalIncome = state.incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
       const paidTotal = state.expenses.filter(e => e.paid).reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -790,7 +1015,6 @@
       const unpaidRepayTotal = state.repays.filter(r => !r.paid).reduce((s, r) => s + Number(r.amount || 0), 0);
       const savingsGoal = Math.max(0, Number(state.savingsGoal || 0));
 
-      // 貯金枠と未済返済を差し引いた「自由に使える枠」
       const freeAvailable = totalIncome - paidTotal - planTotal - unpaidRepayTotal - savingsGoal;
       const freeClamped = Math.max(0, freeAvailable);
 
@@ -815,7 +1039,6 @@
       document.getElementById("legSave").textContent = formatYen(savingsGoal);
       document.getElementById("legFree").textContent = freeAvailable < 0 ? `超過 ${formatYen(Math.abs(freeAvailable))}` : formatYen(freeClamped);
 
-      // 警告判定
       const alertBox = document.getElementById("alertBox");
       const urgentRepays = state.repays.filter(r => {
         if (r.paid) return false;
@@ -838,7 +1061,6 @@
         alertBox.textContent = "";
       }
 
-      // ドーナツグラフ描画
       const totalAllocated = paidTotal + planTotal + unpaidRepayTotal + savingsGoal + freeClamped;
       const base = Math.max(totalIncome, totalAllocated, 1);
 
@@ -858,6 +1080,7 @@
         offset += len;
       });
 
+      renderQuickButtons();
       renderCalendar();
       renderSelectedDateDetail();
       renderRepays();
@@ -893,7 +1116,7 @@
         const dayRepay = state.repays.filter(r => !r.paid && r.dueDate === dateKey).reduce((s, r) => s + Number(r.amount || 0), 0);
 
         let tagsHtml = "";
-        if (dayPaid > 0) tagsHtml += `<span class="cal-tag paid">済 ${Math.round(dayPaid / 1000 * 10) / 10 >= 1 ? "¥" + dayPaid.toLocaleString("ja-JP") : "¥" + dayPaid}</span>`;
+        if (dayPaid > 0) tagsHtml += `<span class="cal-tag paid">済 ¥${dayPaid.toLocaleString("ja-JP")}</span>`;
         if (dayPlan > 0) tagsHtml += `<span class="cal-tag plan">予 ¥${dayPlan.toLocaleString("ja-JP")}</span>`;
         if (dayRepay > 0) tagsHtml += `<span class="cal-tag repay">返 ¥${dayRepay.toLocaleString("ja-JP")}</span>`;
         if (dayInc > 0) tagsHtml += `<span class="cal-tag inc">+¥${dayInc.toLocaleString("ja-JP")}</span>`;
@@ -1094,6 +1317,21 @@
       switchTab("home");
     });
 
+    document.getElementById("quickPresetForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("presetTitle").value.trim();
+      const amount = Number(document.getElementById("presetAmount").value);
+      const category = document.getElementById("presetCategory").value;
+      if (!title || !Number.isFinite(amount) || amount <= 0) return;
+
+      state.presets.push({
+        id: "pre-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title, amount, category
+      });
+      e.target.reset();
+      render();
+    });
+
     document.getElementById("repayForm").addEventListener("submit", e => {
       e.preventDefault();
       const title = document.getElementById("repayTitle").value.trim();
@@ -1171,7 +1409,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "baito-budget-v2.json";
+      a.download = "baito-budget-v3.json";
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1190,7 +1428,8 @@
               incomes: data.incomes,
               expenses: data.expenses,
               repays: Array.isArray(data.repays) ? data.repays : [],
-              savingsGoal: Number(data.savingsGoal || 0)
+              savingsGoal: Number(data.savingsGoal || 0),
+              presets: Array.isArray(data.presets) ? data.presets : DEFAULT_PRESETS
             };
             document.getElementById("savingsGoalInput").value = state.savingsGoal || "";
             render();
@@ -1207,7 +1446,7 @@
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       if (!confirm("すべてのデータを消去しますか？")) return;
-      state = { incomes: [], expenses: [], repays: [], savingsGoal: 0 };
+      state = { incomes: [], expenses: [], repays: [], savingsGoal: 0, presets: DEFAULT_PRESETS };
       document.getElementById("savingsGoalInput").value = "";
       render();
     });
